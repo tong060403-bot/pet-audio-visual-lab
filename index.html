@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0f23">
+  <title>宠物声音分离与异常初筛</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">PET AUDIO SCREEN</div>
+        <h1>宠物声音分离与异常初筛</h1>
+        <p class="hero-copy">
+          上传一段音频或视频。AudioSep 分离完成后，再显示双轨波形、频谱、基础参数和三态判断。
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button id="exportReport" class="button primary" type="button" disabled hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+          导出对比图
+        </button>
+      </div>
+    </header>
+
+    <section class="run-panel" aria-label="运行 AudioSep">
+      <div>
+        <span class="panel-kicker">STEP 1 · SELECT SOURCE</span>
+        <h2>选择音频或视频</h2>
+        <p>只需要上传一个原始文件；视频会先自动提取音轨。</p>
+      </div>
+      <div class="run-actions">
+        <label class="source-picker">
+          <input id="sourceInput" type="file" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.mp4,.mov,.mkv,.webm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0 4 4m-4-4L8 7M5 14v5h14v-5"/></svg>
+          <span><strong>选择文件</strong><small data-source-name>音频或视频</small></span>
+        </label>
+        <label class="query-label">
+          <span>Text Query（英文）</span>
+          <input
+            id="targetQuery"
+            type="text"
+            list="targetQuerySuggestions"
+            value="dog barking"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="例如 dog barking"
+          >
+          <datalist id="targetQuerySuggestions">
+            <option value="dog barking"></option>
+            <option value="dog howling"></option>
+            <option value="dog whining"></option>
+            <option value="dog growling"></option>
+            <option value="dog coughing"></option>
+            <option value="dog gagging"></option>
+            <option value="dog sneezing"></option>
+            <option value="cat meowing"></option>
+            <option value="cat hissing"></option>
+            <option value="cat purring"></option>
+          </datalist>
+        </label>
+        <button id="runSeparation" class="button primary" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          分离并分析
+        </button>
+      </div>
+    </section>
+
+    <section class="comparison-grid" aria-label="音频对比" hidden>
+      <article class="audio-panel" data-panel="mixture">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">INPUT / MIXTURE</span>
+            <h2>原始混合音频</h2>
+          </div>
+          <span class="load-state" data-state>加载中</span>
+        </div>
+
+        <div class="file-row">
+          <span data-filename>未选择文件</span>
+          <span data-meta>—</span>
+        </div>
+        <audio controls preload="metadata" data-player></audio>
+        <div class="parameter-grid" aria-label="基础参数">
+          <div><span>时长</span><strong data-param-duration>—</strong></div>
+          <div><span>采样率</span><strong data-param-rate>—</strong></div>
+          <div><span>RMS</span><strong data-param-rms>—</strong></div>
+          <div><span>峰值</span><strong data-param-peak>—</strong></div>
+        </div>
+
+        <section class="chart-block">
+          <div class="chart-head"><h3>Waveform</h3><span>振幅 / 时间</span></div>
+          <div class="canvas-wrap"><canvas data-wave aria-label="原始音频波形图"></canvas></div>
+        </section>
+
+        <section class="chart-block">
+          <div class="chart-head"><h3>Log-Mel Spectrogram</h3><span>频率 / 时间</span></div>
+          <div class="canvas-wrap"><canvas data-spectrogram aria-label="原始音频频谱图"></canvas></div>
+        </section>
+      </article>
+
+      <article class="audio-panel" data-panel="separated">
+        <div class="panel-head">
+          <div>
+            <span class="panel-kicker">OUTPUT / SEPARATED</span>
+            <h2>分离后音频</h2>
+          </div>
+          <span class="load-state" data-state>加载中</span>
+        </div>
+
+        <div class="file-row">
+          <span data-filename>未选择文件</span>
+          <span data-meta>—</span>
+        </div>
+        <audio controls preload="metadata" data-player></audio>
+        <div class="parameter-grid" aria-label="基础参数">
+          <div><span>时长</span><strong data-param-duration>—</strong></div>
+          <div><span>采样率</span><strong data-param-rate>—</strong></div>
+          <div><span>RMS</span><strong data-param-rms>—</strong></div>
+          <div><span>峰值</span><strong data-param-peak>—</strong></div>
+        </div>
+
+        <section class="chart-block">
+          <div class="chart-head"><h3>Waveform</h3><span>振幅 / 时间</span></div>
+          <div class="canvas-wrap"><canvas data-wave aria-label="分离后音频波形图"></canvas></div>
+        </section>
+
+        <section class="chart-block">
+          <div class="chart-head"><h3>Log-Mel Spectrogram</h3><span>频率 / 时间</span></div>
+          <div class="canvas-wrap"><canvas data-spectrogram aria-label="分离后音频频谱图"></canvas></div>
+        </section>
+      </article>
+    </section>
+
+    <section class="verdict-panel" id="verdictPanel" aria-live="polite" hidden>
+      <div class="verdict-head">
+        <div>
+          <span class="panel-kicker">PRELIMINARY AUDIO SCREEN</span>
+          <h2>宠物异常叫声初筛</h2>
+        </div>
+        <span class="verdict-badge uncertain" id="verdictBadge">不确定</span>
+      </div>
+      <div class="verdict-grid">
+        <div class="verdict-main">
+          <strong id="verdictTitle">等待分析</strong>
+          <p id="verdictSummary">分离完成后，系统会根据分离质量、持续时间和重复发声生成“正常 / 异常候选 / 不确定”结论。</p>
+        </div>
+        <div class="verdict-facts">
+          <div><span>声音主体</span><strong id="subjectFact">—</strong></div>
+          <div><span>疑似类型</span><strong id="typeFact">—</strong></div>
+          <div><span>初筛得分</span><strong id="scoreFact">—</strong></div>
+        </div>
+      </div>
+      <div class="evidence">
+        <h3>判断依据</h3>
+        <ul id="evidenceList">
+          <li>等待分离完成后生成判断依据。</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>音频与视频仅在本机处理，不会上传到第三方服务。</span>
+      <span>结果仅用于课程项目中的异常候选初筛，不构成医疗诊断。</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
